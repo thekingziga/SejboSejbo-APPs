@@ -190,6 +190,17 @@ class Api {
     );
   }
 
+  /// One post by id, however old. A missing or hidden one throws a 404.
+  Future<Post> post(int id) async {
+    if (_demo) {
+      return _demoPosts.firstWhere(
+        (p) => p.id == id,
+        orElse: () => throw ApiException('Post not found.', statusCode: 404),
+      );
+    }
+    return Post.fromJson(await _getJson('/posts/$id'));
+  }
+
   /// Casts or clears a vote. [value] is 1 ("sej bo"), -1 ("sej ne bo") or 0 to
   /// undo. Returns the post with the server's authoritative counts.
   Future<Post> vote(int postId, int value) async {

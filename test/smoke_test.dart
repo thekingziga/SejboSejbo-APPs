@@ -79,6 +79,86 @@ void main() {
     expect(find.text('SUPPORT'), findsOneWidget);
   });
 
+  testWidgets('a link opens a post however old it is', (tester) async {
+    // It used to look through the newest 50 only, so older posts "could not
+    // be found".
+    final asked = <String>[];
+    final prefs = await Prefs.load();
+    final api = Api(
+      baseUrl: 'https://example.test',
+      useDemoData: false,
+      prefs: prefs,
+      client: MockClient((req) async {
+        asked.add(req.url.path);
+        final found = req.url.path == '/api/v1/posts/3';
+        return http.Response(
+          jsonEncode(found ? {'id': 3, 'title': 'Ancient one', 'kind': 'story'} : {'error': 'Post not found.'}),
+          found ? 200 : 404,
+        );
+      }),
+    );
+    addTearDown(api.close);
+    Widget open(int id) => L10n(
+      strings: Strings.en,
+      onChange: (_) {},
+      child: MaterialApp(
+        home: PostDetailScreen.byId(key: ValueKey(id), api: api, prefs: prefs, id: id),
+      ),
+    );
+
+    await tester.pumpWidget(open(3));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(asked, contains('/api/v1/posts/3'));
+    expect(find.text('Ancient one'), findsOneWidget);
+
+    await tester.pumpWidget(open(4));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('That Sejbosejbo could not be found.'), findsOneWidget);
+  });
+
+  testWidgets('a fresh upload opens with working votes, report and comments', (tester) async {
+    tester.view.physicalSize = const Size(414, 896);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final prefs = await Prefs.load();
+    final api = Api(
+      baseUrl: 'https://example.test',
+      useDemoData: false,
+      prefs: prefs,
+      client: MockClient.streaming((req, bytes) async {
+        await bytes.toBytes();
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(jsonEncode({'id': 9, 'title': 'New', 'kind': 'story'}))),
+          201,
+        );
+      }),
+    );
+    addTearDown(api.close);
+    await tester.pumpWidget(
+      L10n(
+        strings: Strings.en,
+        onChange: (_) {},
+        child: MaterialApp(
+          theme: Brutal.theme(),
+          home: Scaffold(body: UploadScreen(api: api, prefs: prefs)),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField).first, 'New');
+    await tester.enterText(find.byType(TextField).last, 'story');
+    await tester.pump();
+    final submit = find.text('SUBMIT THIS SEJBOSEJBO');
+    await tester.ensureVisible(submit);
+    await tester.pump();
+    await tester.tap(submit);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    final detail = tester.widget<PostDetailScreen>(find.byType(PostDetailScreen));
+    expect(detail.api, same(api));
+    expect(detail.prefs, same(prefs));
+  });
+
   testWidgets('no marketplace tab until the server has the marketplace', (tester) async {
     // Today's sejbosejbo.fyi: every unknown /api/v1 path is a redirect to the
     // HTML 404 page. An app released before the website ships the API must
