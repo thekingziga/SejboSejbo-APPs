@@ -70,16 +70,15 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       _error = null;
     });
     try {
-      final page = await api.posts(perPage: 50);
-      final found = page.items.where((p) => p.id == id).firstOrNull;
+      final found = await api.post(id);
       if (!mounted) return;
       setState(() {
         _post = found;
-        _myVote = found?.myVote ?? 0;
-        if (found == null) _error = 'That Sejbosejbo could not be found.';
+        _myVote = found.myVote ?? 0;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      final missing = e is ApiException && e.statusCode == 404;
+      if (mounted) setState(() => _error = missing ? 'That Sejbosejbo could not be found.' : '$e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

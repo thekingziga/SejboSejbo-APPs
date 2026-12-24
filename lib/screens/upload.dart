@@ -9,14 +9,20 @@ import 'package:pasteboard/pasteboard.dart';
 
 import '../api.dart';
 import '../l10n.dart';
+import '../music.dart';
+import '../prefs.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'detail.dart';
 
 class UploadScreen extends StatefulWidget {
-  const UploadScreen({super.key, required this.api, this.onHeld});
+  const UploadScreen({super.key, required this.api, this.prefs, this.music, this.onHeld});
 
   final Api api;
+
+  /// Both handed to the detail screen that opens on the new post. Null in tests.
+  final Prefs? prefs;
+  final Music? music;
 
   /// After a post is held for approval there is nothing to open, so the shell
   /// takes the user back to the feed.
@@ -225,9 +231,16 @@ class _UploadScreenState extends State<UploadScreen> {
       });
       switch (result) {
         case Published(value: final post):
-          await Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => PostDetailScreen(post: post)));
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => PostDetailScreen(
+                post: post,
+                api: widget.api,
+                prefs: widget.prefs,
+                music: widget.music,
+              ),
+            ),
+          );
         case Held(:final message):
           // Not a failure: it is saved, just not visible yet. Said in the
           // server's words, on the way back to the feed.

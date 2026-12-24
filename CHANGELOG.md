@@ -9,9 +9,13 @@ Each entry has a **Play release notes** block, already trimmed to Play's
 
 ---
 
-## Unreleased
+## 1.18.4+30
 
 **Fixed**
+- **Links and notifications open any post, not just the newest 50.** The
+  detail screen now asks `/api/v1/posts/:id` instead of searching the feed.
+- **The page after an upload works.** It opened without comments, with report
+  disabled, and votes on it were never sent.
 - **Forced updates on Windows no longer open the Android Play Store.** Only
   Android goes to Play; other platforms open the new optional `update_url`
   from `/api/v1/app-version`, or the website without one.
@@ -29,6 +33,18 @@ Each entry has a **Play release notes** block, already trimmed to Play's
 - Receipt-verification tests passed only on a macOS host (store billing was
   read from the host OS). `DonationGateway` now takes `storeBilling:` so they
   run on Windows too.
+
+### Play release notes
+
+**en-US**
+```
+Links and notifications now open older posts too. New uploads open with comments, votes and reporting working. Notifications have their own channel.
+```
+
+**sl**
+```
+Povezave in obvestila zdaj odprejo tudi starejše objave. Po nalaganju delujejo komentarji, glasovanje in prijava objave. Obvestila imajo svoj kanal.
+```
 
 ---
 
