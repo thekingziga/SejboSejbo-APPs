@@ -1067,6 +1067,7 @@ void main() {
   group('a rejected receipt is not a transient failure', () {
     late _FakeIap store;
     late List<String> verified;
+    late List<Object?> tokens;
 
     /// Builds a gateway on the chosen rail whose server answers [status].
     DonationGateway gateway({required bool google, required int status}) {
@@ -1075,6 +1076,7 @@ void main() {
         useDemoData: false,
         client: MockClient((req) async {
           verified.add(req.url.path);
+          tokens.add((jsonDecode(req.body) as Map)['token']);
           return http.Response(status == 200 ? '{}' : '{"error":"nope"}', status);
         }),
       );
@@ -1090,6 +1092,7 @@ void main() {
       store = _FakeIap();
       InAppPurchasePlatform.instance = store;
       verified = <String>[];
+      tokens = <Object?>[];
       addTearDown(() {
         debugDefaultTargetPlatformOverride = null;
         return store.close();
@@ -1098,6 +1101,19 @@ void main() {
 
     /// Lets the purchase stream and the HTTP round trip settle.
     Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+
+    test('each store gets the kind of token its server lookup takes', () async {
+      // Apple is looked up by transaction id, Google by purchase token.
+      for (final (google, token) in [(false, 'p1'), (true, 'tok_p1')]) {
+        tokens.clear();
+        final g = gateway(google: google, status: 400);
+        await g.init();
+        store.deliver([_purchase('p1')]);
+        await settle();
+        expect(tokens, [token]);
+        g.dispose();
+      }
+    });
 
     test('Apple finishes a 400, or StoreKit replays it for ever', () async {
       final g = gateway(google: false, status: 400);

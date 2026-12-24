@@ -199,7 +199,12 @@ class DonationGateway {
       await _api.verifyStorePurchase(
         platform: _isGooglePlay ? 'google' : 'apple',
         productId: p.productID,
-        token: p.verificationData.serverVerificationData,
+        // Google is asked about the purchase token. Apple is asked about a
+        // transaction id: serverVerificationData there is the whole signed
+        // receipt, which its lookup rejects - and a rejection is final.
+        token: _isGooglePlay
+            ? p.verificationData.serverVerificationData
+            : p.purchaseID ?? p.verificationData.serverVerificationData,
       );
     } on ApiException catch (e) {
       if (e.statusCode == 400) {
