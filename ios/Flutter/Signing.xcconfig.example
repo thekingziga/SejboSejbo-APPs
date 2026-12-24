@@ -1,0 +1,3 @@
+// Copy to Signing.xcconfig (gitignored) and put in your own Apple Team ID:
+// developer.apple.com > Account > Membership details.
+DEVELOPMENT_TEAM = XXXXXXXXXX

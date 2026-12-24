@@ -9,6 +9,20 @@ Each entry has a **Play release notes** block, already trimmed to Play's
 
 ---
 
+## Unreleased
+
+iOS preparation; not yet built with Xcode. Guide: `docs/ios_app.md`.
+
+**Fixed**
+- **iPhone tips send the transaction ID**, which the server looks up, instead of
+  the whole receipt. Android is unchanged.
+
+**Added**
+- iOS permission texts, `sejbosejbo://` and website links, notification
+  entitlement, and `tool/build_ios_release.sh`.
+
+---
+
 ## 1.18.4+30
 
 **Fixed**
